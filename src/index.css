@@ -321,17 +321,21 @@ button {
   transition: fill 120ms ease, filter 120ms ease;
 }
 
+.world-map-country:focus {
+  outline: none;
+}
+
 .world-map-country:hover,
 .world-map-country:focus-visible {
   fill: #0876ee;
   filter: brightness(1.05);
-  outline: none;
   stroke: #fff;
   stroke-width: 1.5;
 }
 
 .world-map-country.is-selected {
   fill: #0876ee;
+  filter: brightness(1.05);
   stroke: #fff;
   stroke-width: 1.5;
 }

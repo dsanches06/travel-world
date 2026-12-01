@@ -62,6 +62,10 @@ export default function TravelWorldPage() {
 
   const handleCountrySelect = (numericCode: string) => {
     if (numericCode === selectedNumericCode) {
+      setSelectedNumericCode(null);
+      setSelectedCountry(null);
+      setCountryError(null);
+      setCountryLoading(false);
       return;
     }
 
