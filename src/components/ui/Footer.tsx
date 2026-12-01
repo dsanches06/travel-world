@@ -1,7 +1,6 @@
-import { Camera, Globe2, Heart, Plane } from "lucide-react";
+import { Camera, Heart, Plane } from "lucide-react";
 
 const benefits = [
-  { label: "Explore o mundo", Icon: Globe2 },
   { label: "Planeie a sua viagem", Icon: Plane },
   { label: "Descubra novas culturas", Icon: Heart },
   { label: "Guarde memórias inesquecíveis", Icon: Camera },

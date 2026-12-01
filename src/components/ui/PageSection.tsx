@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type PageSectionProps = {
   id: string;
-  title: string;
+  title: ReactNode;
   children: ReactNode;
   className?: string;
   titleClassName?: string;
