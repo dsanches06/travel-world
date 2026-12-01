@@ -1,11 +1,9 @@
 import { useState } from "react";
 import {
-  Globe2,
   Heart,
   House,
   Info,
   Menu,
-  Plane,
   Star,
   X,
 } from "lucide-react";
@@ -27,10 +25,6 @@ export default function Header() {
   return (
     <header className="site-header">
       <Link className="brand" to="/" aria-label="TravelWorld, página inicial">
-        <span className="brand-mark" aria-hidden="true">
-          <Globe2 size={37} strokeWidth={1.8} />
-          <Plane className="brand-plane" size={17} fill="currentColor" />
-        </span>
         <span className="brand-copy">
           <span className="brand-name">
             Travel<span>World</span>

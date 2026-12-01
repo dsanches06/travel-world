@@ -88,24 +88,6 @@ button {
   display: inline-flex;
   min-width: 225px;
   align-items: center;
-  gap: 10px;
-}
-
-.brand-mark {
-  position: relative;
-  display: grid;
-  width: 48px;
-  height: 44px;
-  flex: 0 0 48px;
-  place-items: center;
-  color: var(--blue);
-}
-
-.brand-plane {
-  position: absolute;
-  top: 3px;
-  right: 0;
-  transform: rotate(-20deg);
 }
 
 .brand-copy {
@@ -312,7 +294,7 @@ button {
   align-items: center;
   isolation: isolate;
   overflow: hidden;
-  background: #9bd8f8;
+  background: #76c9f7;
 }
 
 .world-map-layer {
@@ -327,12 +309,14 @@ button {
   display: block;
   width: 100%;
   height: 100%;
+  transform: translateX(9vw) scale(1.08);
+  transform-origin: center;
 }
 
 .world-map-country {
   cursor: pointer;
-  stroke: rgb(255 255 255 / 84%);
-  stroke-width: 0.75;
+  stroke: #4899bd;
+  stroke-width: 0.9;
   vector-effect: non-scaling-stroke;
   transition: fill 120ms ease, filter 120ms ease;
 }
@@ -352,14 +336,53 @@ button {
   stroke-width: 1.5;
 }
 
+.map-hover-target {
+  position: absolute;
+  z-index: 4;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0876ee, 0 1px 5px rgb(11 52 95 / 40%);
+  transition: opacity 90ms ease;
+}
+
+.map-hover-target::before,
+.map-hover-target::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  content: "";
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.map-hover-target::before {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #0876ee;
+}
+
+.map-hover-target::after {
+  width: 3px;
+  height: 3px;
+  background: #0876ee;
+}
+
+.world-map-layer.has-country-hover .map-hover-target {
+  opacity: 1;
+}
+
 .hero-section::before {
   position: absolute;
   z-index: 1;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgb(225 243 255 / 94%) 0%, rgb(226 244 255 / 66%) 27%, transparent 58%),
-    linear-gradient(0deg, rgb(92 188 239 / 20%), rgb(255 255 255 / 8%));
+    linear-gradient(90deg, rgb(225 243 255 / 42%) 0%, rgb(226 244 255 / 14%) 20%, transparent 40%);
   content: "";
 }
 
@@ -367,7 +390,7 @@ button {
   position: absolute;
   z-index: 2;
   top: 64px;
-  left: clamp(24px, 2.4vw, 36px);
+  left: clamp(18px, 2vw, 30px);
   width: min(340px, 38vw);
   margin: 0;
   color: var(--text);
@@ -389,7 +412,7 @@ button {
   pointer-events: none;
   width: min(340px, 42vw);
   top: 170px;
-  left: clamp(24px, 2.4vw, 36px);
+  left: clamp(18px, 2vw, 30px);
 }
 
 .hero-description {
@@ -415,7 +438,7 @@ button {
   height: 42px;
   align-items: center;
   gap: 12px;
-  margin-top: 42px;
+  margin-top: 72px;
   padding: 0 14px;
   border-radius: 24px;
   background: rgb(255 255 255 / 92%);
@@ -427,7 +450,7 @@ button {
   position: absolute;
   z-index: 1;
   top: 190px;
-  left: clamp(26px, 2.8vw, 42px);
+  left: calc(clamp(18px, 2vw, 30px) + 10px);
   width: 290px;
   height: 100px;
   pointer-events: none;
@@ -437,6 +460,7 @@ button {
   width: 100%;
   height: 100%;
   overflow: visible;
+  transform: translateY(-3px);
 }
 
 .flight-trail path {
@@ -450,7 +474,7 @@ button {
 .flight-plane {
   position: absolute;
   top: 1px;
-  right: 20px;
+  right: 50px;
   color: #123154;
   transform: rotate(28deg);
 }
@@ -584,9 +608,8 @@ button {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1440px;
   margin: -35px auto 0;
-  padding: 0 clamp(18px, 1.8vw, 26px) 18px;
+  padding: 0 clamp(18px, 2vw, 30px) 18px;
 }
 
 .section-title {
@@ -777,7 +800,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 19px;
+  padding: 8px clamp(18px, 2vw, 30px);
   background: var(--footer);
   color: #f4f7fc;
 }
@@ -902,21 +925,6 @@ button {
 
   .brand {
     min-width: 0;
-    gap: 6px;
-  }
-
-  .brand-mark {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
-  }
-
-  .brand-mark > svg:first-child {
-    width: 33px;
-  }
-
-  .brand-plane {
-    width: 14px;
   }
 
   .brand-name {
@@ -982,10 +990,13 @@ button {
     align-items: flex-start;
   }
 
+  .world-map {
+    transform: none;
+  }
+
   .hero-section::before {
     background:
-      linear-gradient(180deg, rgb(225 243 255 / 96%) 0%, rgb(225 243 255 / 84%) 36%, rgb(225 243 255 / 8%) 100%),
-      linear-gradient(90deg, rgb(225 243 255 / 35%), transparent);
+      linear-gradient(180deg, rgb(225 243 255 / 52%) 0%, rgb(225 243 255 / 28%) 36%, transparent 100%);
   }
 
   .map-zoom-controls {
@@ -1020,7 +1031,7 @@ button {
 
   .search-placeholder {
     height: 40px;
-    margin-top: 18px;
+    margin-top: 120px;
   }
 
   .flight-path {
@@ -1030,6 +1041,9 @@ button {
     transform-origin: top left;
   }
 
+  .flight-plane {
+    right: 0;
+  }
   .country-info-card {
     top: auto;
     right: 14px;

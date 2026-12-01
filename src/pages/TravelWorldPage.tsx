@@ -106,7 +106,7 @@ export default function TravelWorldPage() {
           >
             <path d="M8 78 C 20 30, 48 27, 73 45 C 105 70, 139 87, 173 51" />
           </svg>
-          <Plane className="flight-plane" size={36} fill="currentColor" />
+          <Plane className="flight-plane" size={30} strokeWidth={1.5} />
         </div>
         {selectedNumericCode && (
           <aside className="country-info-card" aria-live="polite">
