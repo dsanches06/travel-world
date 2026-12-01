@@ -26,6 +26,9 @@ export default function TravelWorldPage() {
   const [selectedNumericCode, setSelectedNumericCode] = useState<string | null>(
     null,
   );
+  const [selectedIslandName, setSelectedIslandName] = useState<string | null>(
+    null,
+  );
   const [selectedCountry, setSelectedCountry] =
     useState<CountryDetails | null>(null);
   const [countryLoading, setCountryLoading] = useState(false);
@@ -60,12 +63,25 @@ export default function TravelWorldPage() {
     return () => controller.abort();
   }, [selectedNumericCode]);
 
-  const handleCountrySelect = (numericCode: string) => {
-    if (numericCode === selectedNumericCode) {
+  const handleCountrySelect = (
+    numericCode: string,
+    islandName?: string,
+  ) => {
+    if (
+      numericCode === selectedNumericCode &&
+      islandName === selectedIslandName
+    ) {
       setSelectedNumericCode(null);
+      setSelectedIslandName(null);
       setSelectedCountry(null);
       setCountryError(null);
       setCountryLoading(false);
+      return;
+    }
+
+    setSelectedIslandName(islandName ?? null);
+
+    if (numericCode === selectedNumericCode) {
       return;
     }
 
@@ -120,6 +136,7 @@ export default function TravelWorldPage() {
               aria-label="Fechar informações do país"
               onClick={() => {
                 setSelectedNumericCode(null);
+                setSelectedIslandName(null);
                 setSelectedCountry(null);
                 setCountryError(null);
                 setCountryLoading(false);
@@ -136,7 +153,7 @@ export default function TravelWorldPage() {
                     {selectedCountry.flag}
                   </span>
                   <div>
-                    <h2>{selectedCountry.name}</h2>
+                    <h2>{selectedIslandName ?? selectedCountry.name}</h2>
                     <p>{selectedCountry.alpha2Code}</p>
                   </div>
                 </div>
