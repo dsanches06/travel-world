@@ -1,13 +1,16 @@
 import {
+  ArrowRight,
   Compass,
   Globe2,
   MapPin,
   Plane,
   Search,
+  Star,
   Users,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import PageSection from "../components/ui/PageSection";
 import WorldMap from "../components/ui/WorldMap";
 import {
@@ -15,7 +18,24 @@ import {
   type CountryDetails,
 } from "../services/countryService";
 
-const destinations = ["França", "Itália", "Japão", "Canadá"];
+const destinations = [
+  {
+    name: "França",
+    image:
+      "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Itália",
+    image:
+      "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Japão",
+    image:
+      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=480&q=80",
+  },
+  { name: "Canadá" },
+];
 const popularDestinations = ["França", "Itália", "Japão", "Canadá", "Brasil"];
 
 function SkeletonLine({ className = "" }: { className?: string }) {
@@ -67,9 +87,11 @@ export default function TravelWorldPage() {
     numericCode: string,
     islandName?: string,
   ) => {
+    const selectedLocationName = islandName ?? null;
+
     if (
       numericCode === selectedNumericCode &&
-      islandName === selectedIslandName
+      selectedLocationName === selectedIslandName
     ) {
       setSelectedNumericCode(null);
       setSelectedIslandName(null);
@@ -79,7 +101,7 @@ export default function TravelWorldPage() {
       return;
     }
 
-    setSelectedIslandName(islandName ?? null);
+    setSelectedIslandName(selectedLocationName);
 
     if (numericCode === selectedNumericCode) {
       return;
@@ -97,12 +119,7 @@ export default function TravelWorldPage() {
         className="hero-section"
         headingLevel={1}
         id="inicio"
-        title={
-          <>
-            Descubra
-            <br />o Mundo
-          </>
-        }
+        title="Descubra o Mundo"
         titleClassName="hero-heading"
       >
         <WorldMap
@@ -198,6 +215,16 @@ export default function TravelWorldPage() {
         title="Destinos populares"
         titleClassName="visually-hidden"
       >
+        <div className="mobile-destinations-heading">
+          <h2>
+            <Star aria-hidden="true" fill="currentColor" size={22} />
+            Destinos Populares
+          </h2>
+          <Link to="/destinos">
+            Ver todos
+            <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+        </div>
         <div className="destinations-layout">
           <aside className="popular-list" aria-label="Lista de destinos populares">
             <div className="popular-list-heading">
@@ -217,14 +244,26 @@ export default function TravelWorldPage() {
             </div>
           </aside>
           <div className="destination-grid" aria-label="Prévia dos cartões de destino">
-            {destinations.map((destination, index) => (
+            {destinations.map(({ image, name }, index) => (
               <article
                 className={`destination-card destination-card-${index + 1}`}
-                key={destination}
-                aria-label={`Prévia de destino: ${destination}`}
+                key={name}
+                aria-label={`Destino popular: ${name}`}
               >
+                {image && (
+                  <img
+                    className="destination-card-photo"
+                    src={image}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
                 <div className="destination-image-placeholder" aria-hidden="true" />
-                <div className="destination-card-content" aria-hidden="true">
+                <div className="destination-card-content">
+                  <h3 className="destination-card-name">{name}</h3>
                   <SkeletonLine className="destination-name-line" />
                   <SkeletonLine className="destination-description-line" />
                 </div>

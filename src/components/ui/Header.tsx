@@ -1,12 +1,4 @@
-import { useState } from "react";
-import {
-  Heart,
-  House,
-  Info,
-  Menu,
-  Star,
-  X,
-} from "lucide-react";
+import { Globe2, Heart, House, Info, Star } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import ThemeToggle from "./ThemeToggle";
 
@@ -18,13 +10,10 @@ const navigation = [
 ];
 
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const closeMenu = () => setIsMenuOpen(false);
-
   return (
     <header className="site-header">
       <Link className="brand" to="/" aria-label="TravelWorld, página inicial">
+        <Globe2 className="brand-icon" aria-hidden="true" size={32} />
         <span className="brand-copy">
           <span className="brand-name">
             Travel<span>World</span>
@@ -33,19 +22,8 @@ export default function Header() {
         </span>
       </Link>
 
-      <button
-        className="mobile-menu-toggle icon-button"
-        type="button"
-        aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
-        aria-expanded={isMenuOpen}
-        aria-controls="primary-navigation"
-        onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
-      >
-        {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
-      </button>
-
       <nav
-        className={`primary-navigation${isMenuOpen ? " is-open" : ""}`}
+        className="primary-navigation"
         id="primary-navigation"
         aria-label="Navegação principal"
       >
@@ -57,7 +35,6 @@ export default function Header() {
             end={to === "/"}
             to={to}
             key={label}
-            onClick={closeMenu}
           >
             <Icon aria-hidden="true" size={16} />
             <span>{label}</span>

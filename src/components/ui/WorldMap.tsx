@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { geoNaturalEarth1, geoPath } from "d3-geo";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { geoNaturalEarth1, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import macaronesiaData from "../../data/macaronesia-islands.json";
 import type {
@@ -91,6 +91,226 @@ type WorldMapProps = {
   selectedNumericCode: string | null;
   onCountrySelect: (numericCode: string, islandName?: string) => void;
 };
+
+const globeSize = 700;
+const globeRadius = 326;
+
+function MobileGlobe({
+  selectedNumericCode,
+  onCountrySelect,
+}: WorldMapProps) {
+  const countryPathRefs = useRef<Array<SVGPathElement | null>>([]);
+  const islandPathRefs = useRef<Array<SVGPathElement | null>>([]);
+  const projection = useMemo(
+    () =>
+      geoOrthographic()
+        .clipAngle(90)
+        .translate([globeSize / 2, globeSize / 2])
+        .scale(globeRadius)
+        .rotate([-10, -25]),
+    [],
+  );
+  const globePathGenerator = useMemo(
+    () => geoPath(projection),
+    [projection],
+  );
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: 680px)");
+    const reducedMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    let animationFrame = 0;
+    let startTime: number | null = null;
+    let lastUpdate = 0;
+
+    const animate = (timestamp: number) => {
+      if (startTime === null) {
+        startTime = timestamp;
+      }
+
+      if (timestamp - lastUpdate >= 50) {
+        projection.rotate([-10 + (timestamp - startTime) * 0.004, -25]);
+
+        countryFeatures.forEach((country, index) => {
+          const element = countryPathRefs.current[index];
+
+          if (element) {
+            const path = globePathGenerator(country) ?? "";
+            element.setAttribute("d", path);
+            element.setAttribute("tabindex", path ? "0" : "-1");
+          }
+        });
+
+        islandFeatures.forEach((island, index) => {
+          const element = islandPathRefs.current[index];
+
+          if (element) {
+            const path = globePathGenerator(island) ?? "";
+            element.setAttribute("d", path);
+            element.setAttribute("tabindex", path ? "0" : "-1");
+          }
+        });
+
+        lastUpdate = timestamp;
+      }
+
+      animationFrame = requestAnimationFrame(animate);
+    };
+
+    const syncAnimation = () => {
+      cancelAnimationFrame(animationFrame);
+
+      if (mobileQuery.matches && !reducedMotionQuery.matches) {
+        startTime = null;
+        lastUpdate = 0;
+        animationFrame = requestAnimationFrame(animate);
+      }
+    };
+
+    syncAnimation();
+    mobileQuery.addEventListener("change", syncAnimation);
+    reducedMotionQuery.addEventListener("change", syncAnimation);
+
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      mobileQuery.removeEventListener("change", syncAnimation);
+      reducedMotionQuery.removeEventListener("change", syncAnimation);
+    };
+  }, [globePathGenerator, projection]);
+
+  return (
+    <div className="mobile-globe">
+      <svg
+        className="mobile-globe-svg"
+        viewBox={`0 0 ${globeSize} ${globeSize}`}
+        role="group"
+        aria-label="Globo terrestre interativo"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <defs>
+          <clipPath id="mobile-globe-clip">
+            <circle
+              cx={globeSize / 2}
+              cy={globeSize / 2}
+              r={globeRadius}
+            />
+          </clipPath>
+          <radialGradient id="mobile-globe-ocean" cx="32%" cy="26%" r="78%">
+            <stop offset="0%" stopColor="#4e99db" />
+            <stop offset="58%" stopColor="#00549b" />
+            <stop offset="100%" stopColor="#00325f" />
+          </radialGradient>
+          <radialGradient id="mobile-globe-shading" cx="32%" cy="26%" r="78%">
+            <stop offset="50%" stopColor="#00325f" stopOpacity="0" />
+            <stop offset="82%" stopColor="#00325f" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#00325f" stopOpacity="0.4" />
+          </radialGradient>
+        </defs>
+        <circle
+          className="mobile-globe-ocean"
+          cx={globeSize / 2}
+          cy={globeSize / 2}
+          r={globeRadius}
+          fill="url(#mobile-globe-ocean)"
+        />
+        <g clipPath="url(#mobile-globe-clip)">
+          {countryFeatures.map((country, index) => {
+            const numericCode =
+              country.id === undefined
+                ? ""
+                : String(country.id).padStart(3, "0");
+
+            if (!/^\d{1,3}$/.test(numericCode)) {
+              return null;
+            }
+
+            const countryName =
+              typeof country.properties?.name === "string"
+                ? country.properties.name
+                : `País ${numericCode}`;
+            const path = globePathGenerator(country) ?? "";
+
+            return (
+              <path
+                aria-label={`Selecionar ${countryName}`}
+                aria-pressed={selectedNumericCode === numericCode}
+                className={`world-map-country mobile-globe-country${selectedNumericCode === numericCode ? " is-selected" : ""}`}
+                data-numeric-code={numericCode}
+                d={path}
+                fill={getCountryFill(numericCode, index)}
+                key={numericCode}
+                onClick={() => onCountrySelect(numericCode)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onCountrySelect(numericCode);
+                  }
+                }}
+                ref={(element) => {
+                  countryPathRefs.current[index] = element;
+                }}
+                role="button"
+                tabIndex={path ? 0 : -1}
+              />
+            );
+          })}
+          {islandFeatures.map((island, index) => {
+            const { numericCode, islandGroup } = island.properties;
+            const countryIndex = countryFeatures.findIndex(
+              (country) =>
+                String(country.id).padStart(3, "0") === numericCode,
+            );
+            const path = globePathGenerator(island) ?? "";
+
+            return (
+              <path
+                aria-label={`Selecionar ${islandGroup}`}
+                aria-pressed={selectedNumericCode === numericCode}
+                className={`world-map-country mobile-globe-country${selectedNumericCode === numericCode ? " is-selected" : ""}`}
+                data-numeric-code={numericCode}
+                d={path}
+                fill={getCountryFill(
+                  numericCode,
+                  countryIndex < 0 ? countryFeatures.length : countryIndex,
+                )}
+                key={`${numericCode}-${index}`}
+                onClick={() => onCountrySelect(numericCode, islandGroup)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onCountrySelect(numericCode, islandGroup);
+                  }
+                }}
+                ref={(element) => {
+                  islandPathRefs.current[index] = element;
+                }}
+                role="button"
+                tabIndex={path ? 0 : -1}
+              />
+            );
+          })}
+        </g>
+        <circle
+          className="mobile-globe-shading"
+          cx={globeSize / 2}
+          cy={globeSize / 2}
+          r={globeRadius}
+          fill="url(#mobile-globe-shading)"
+          pointerEvents="none"
+        />
+        <circle
+          className="mobile-globe-rim"
+          cx={globeSize / 2}
+          cy={globeSize / 2}
+          r={globeRadius}
+          fill="none"
+          pointerEvents="none"
+        />
+      </svg>
+    </div>
+  );
+}
 
 export default function WorldMap({
   selectedNumericCode,
@@ -209,6 +429,10 @@ export default function WorldMap({
           })}
         </g>
       </svg>
+      <MobileGlobe
+        selectedNumericCode={selectedNumericCode}
+        onCountrySelect={onCountrySelect}
+      />
       <span
         ref={cursorTargetRef}
         className="map-hover-target"
