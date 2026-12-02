@@ -35,7 +35,11 @@ export default function FavoritesPage() {
   }
 
   return (
-    <PageSection className="content-page" id="favoritos" title="Favoritos">
+    <PageSection
+      className="content-page favorites-page"
+      id="favoritos"
+      title="Favoritos"
+    >
       {favorites.length === 0 ? (
         <div className="empty-favorites">
           <Heart aria-hidden="true" size={30} />

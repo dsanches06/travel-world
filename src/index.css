@@ -227,10 +227,8 @@ button {
   font-size: 25px;
 }
 
-.destinations-page {
-  max-width: none;
-  min-height: calc(100vh - 66px);
-  padding: 34px clamp(18px, 3vw, 40px) 48px;
+.destinations-page,
+.favorites-page {
   background-image:
     linear-gradient(
       180deg,
@@ -242,6 +240,19 @@ button {
   background-position: center top;
   background-repeat: no-repeat;
   background-size: cover;
+  background-attachment: fixed;
+}
+
+.destinations-page {
+  max-width: none;
+  min-height: calc(100vh - 66px);
+  padding: 34px clamp(18px, 3vw, 40px) 48px;
+  background-position: center bottom;
+}
+
+.favorites-page {
+  background-attachment: scroll;
+  background-position: center bottom;
 }
 
 .destinations-page .section-title {
@@ -675,7 +686,8 @@ button {
   font-size: 12px;
 }
 
-:root[data-theme="dark"] .destinations-page {
+:root[data-theme="dark"] .destinations-page,
+:root[data-theme="dark"] .favorites-page {
   background-image:
     linear-gradient(
       180deg,
@@ -753,7 +765,11 @@ button {
   align-items: center;
   isolation: isolate;
   overflow: hidden;
-  background: #76c9f7;
+  background-color: #76c9f7;
+  background-image: url("./assets/fundo-destino.png");
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .world-map-layer {
@@ -2002,6 +2018,33 @@ button {
 }
 
 @media (max-width: 680px) {
+  .destinations-page,
+  .favorites-page {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgb(244 249 255 / 78%) 0%,
+        rgb(244 249 255 / 76%) 66%,
+        rgb(244 249 255 / 28%) 100%
+      ),
+      url("./assets/fundo-mapa.png");
+    background-position: center bottom;
+    background-size: cover;
+    background-attachment: fixed;
+  }
+
+  :root[data-theme="dark"] .destinations-page,
+  :root[data-theme="dark"] .favorites-page {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgb(16 27 44 / 82%) 0%,
+        rgb(16 27 44 / 80%) 66%,
+        rgb(16 27 44 / 55%) 100%
+      ),
+      url("./assets/fundo-mapa.png");
+  }
+
   .destinations-page {
     min-height: 100dvh;
     padding: 24px 14px calc(var(--mobile-bottom-nav-height) + 24px);
