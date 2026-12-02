@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  MapPin,
-  Users,
-} from "lucide-react";
 import { geoNaturalEarth1, geoOrthographic, geoPath } from "d3-geo";
+import DestinationCard from "../components/destinations/DestinationCard";
+import {
+  useFavorites,
+  type FavoriteDestination,
+} from "../context/FavoritesContext";
 import PageSection from "../components/ui/PageSection";
+import Pagination, { ITEMS_PER_PAGE } from "../components/ui/Pagination";
 import { searchCountries } from "../data/countrySearch";
 import { destinations } from "../data/destinations";
 import { countryFeatures } from "../data/worldCountries";
@@ -23,21 +22,13 @@ type CountryLoadResult =
 type Continent = "europe" | "asia" | "america" | "africa" | "oceania";
 type ContinentFilter = "all" | Continent;
 
-type DestinationCardData = {
-  key: string;
-  name: string;
-  image: string;
+type DestinationCardData = FavoriteDestination & {
   continent?: Continent;
-  flagImage?: string;
-  location?: string;
-  population?: string;
-  description?: string;
   status: "ready" | "loading" | "error";
 };
 
 type ContinentIconPaths = Record<Continent, string[]>;
 
-const PAGE_SIZE = 12;
 const continentFilters: Array<{
   id: ContinentFilter;
   label: string;
@@ -226,25 +217,6 @@ function ContinentIcon({
   );
 }
 
-function getPaginationItems(
-  page: number,
-  totalPages: number,
-): Array<number | "..."> {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  }
-
-  if (page <= 3) {
-    return [1, 2, 3, 4, "...", totalPages];
-  }
-
-  if (page >= totalPages - 2) {
-    return [1, "...", totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-  }
-
-  return [1, "...", page - 1, page, page + 1, "...", totalPages];
-}
-
 function formatPopulation(population: number) {
   return new Intl.NumberFormat("pt-PT", {
     notation: "compact",
@@ -253,80 +225,8 @@ function formatPopulation(population: number) {
   }).format(population);
 }
 
-function DestinationCard({ destination }: { destination: DestinationCardData }) {
-  return (
-    <article
-      className="destination-showcase-card"
-      aria-label={`Destino: ${destination.name}`}
-    >
-      <div className="destination-showcase-photo">
-        {destination.image ? (
-          <img
-            src={destination.image}
-            alt={`Paisagem de ${destination.name}`}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-          />
-        ) : (
-          <div
-            className="destination-showcase-image-placeholder"
-            aria-hidden="true"
-          />
-        )}
-        {destination.flagImage ? (
-          <img
-            className="destination-showcase-flag"
-            src={destination.flagImage}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <span
-            className="destination-showcase-flag destination-showcase-flag-placeholder"
-            aria-hidden="true"
-          />
-        )}
-      </div>
-      <Heart
-        className="destination-showcase-heart"
-        aria-hidden="true"
-        size={28}
-      />
-      <div className="destination-showcase-content">
-        <h2>{destination.name}</h2>
-        {destination.status === "ready" ? (
-          <>
-            <div className="destination-showcase-meta">
-              <span>
-                <MapPin aria-hidden="true" size={16} />
-                {destination.location}
-              </span>
-              <span>
-                <Users aria-hidden="true" size={16} />
-                {destination.population}
-              </span>
-            </div>
-            <p>{destination.description}</p>
-          </>
-        ) : (
-          <p
-            className="destination-showcase-status"
-            role={destination.status === "error" ? "status" : undefined}
-          >
-            {destination.status === "error"
-              ? "Não foi possível carregar os dados deste país."
-              : "A carregar dados do país..."}
-          </p>
-        )}
-      </div>
-    </article>
-  );
-}
-
 export default function DestinationsPage() {
+  const favorites = useFavorites();
   const [countryResults, setCountryResults] = useState<
     Record<string, CountryLoadResult>
   >({});
@@ -456,13 +356,10 @@ export default function DestinationsPage() {
     continent === "all"
       ? allCards
       : allCards.filter((destination) => destination.continent === continent);
-  const totalPages = Math.ceil(groupedCards.length / PAGE_SIZE);
   const visibleCards = groupedCards.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
+    (page - 1) * ITEMS_PER_PAGE,
+    page * ITEMS_PER_PAGE,
   );
-  const paginationItems = getPaginationItems(page, totalPages);
-
   function changeContinent(nextContinent: ContinentFilter) {
     setContinent(nextContinent);
     setPage(1);
@@ -512,7 +409,9 @@ export default function DestinationsPage() {
         {visibleCards.map((destination) => (
           <DestinationCard
             destination={destination}
+            isFavorite={favorites.isFavorite(destination.key)}
             key={destination.key}
+            onToggleFavorite={favorites.toggleFavorite}
           />
         ))}
       </div>
@@ -523,50 +422,13 @@ export default function DestinationsPage() {
             : "A carregar destinos deste continente..."}
         </p>
       )}
-      {groupedCards.length > 0 && totalPages > 1 ? (
-        <nav className="destination-pagination" aria-label="Paginação dos destinos">
-          <button
-            type="button"
-            className="destination-page-button"
-            aria-label="Página anterior"
-            onClick={() => changePage(page - 1)}
-            disabled={page === 1}
-          >
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          {paginationItems.map((item, index) =>
-            item === "..." ? (
-              <span
-                className="destination-page-ellipsis"
-                key={`ellipsis-${index}`}
-                aria-hidden="true"
-              >
-                …
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="destination-page-button"
-                key={item}
-                aria-label={`Página ${item}`}
-                aria-current={item === page ? "page" : undefined}
-                onClick={() => changePage(item)}
-              >
-                {item}
-              </button>
-            ),
-          )}
-          <button
-            type="button"
-            className="destination-page-button"
-            aria-label="Próxima página"
-            onClick={() => changePage(page + 1)}
-            disabled={page === totalPages}
-          >
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </nav>
-      ) : null}
+      <Pagination
+        ariaLabel="Paginação dos destinos"
+        page={page}
+        pageSize={ITEMS_PER_PAGE}
+        total={groupedCards.length}
+        onChange={changePage}
+      />
     </PageSection>
   );
 }
