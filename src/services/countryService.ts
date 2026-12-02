@@ -1,3 +1,9 @@
+export type CountryCurrency = {
+  code: string;
+  name: string;
+  symbol?: string;
+};
+
 export type CountryDetails = {
   name: string;
   numericCode: string;
@@ -7,6 +13,7 @@ export type CountryDetails = {
   region?: string;
   subregion?: string;
   population?: number;
+  currencies: CountryCurrency[];
 };
 
 const countryCache = new Map<string, CountryDetails>();
@@ -19,6 +26,7 @@ const countryFields = [
   "region",
   "subregion",
   "population",
+  "currencies",
 ].join(",");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -59,6 +67,28 @@ function parseCountryDetails(value: unknown): CountryDetails {
       typeof value.subregion === "string" ? value.subregion : undefined,
     population:
       typeof value.population === "number" ? value.population : undefined,
+    currencies: Array.isArray(value.currencies)
+      ? value.currencies.flatMap((currency): CountryCurrency[] => {
+          if (
+            !isRecord(currency) ||
+            typeof currency.code !== "string" ||
+            typeof currency.name !== "string"
+          ) {
+            return [];
+          }
+
+          return [
+            {
+              code: currency.code,
+              name: currency.name,
+              symbol:
+                typeof currency.symbol === "string"
+                  ? currency.symbol
+                  : undefined,
+            },
+          ];
+        })
+      : [],
   };
 }
 

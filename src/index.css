@@ -1150,14 +1150,40 @@ button {
   z-index: 4;
   top: 50%;
   right: clamp(24px, 5vw, 70px);
-  width: min(330px, 30vw);
-  padding: 18px;
+  width: min(330px, calc(100vw - 32px));
+  padding: 18px 20px;
   transform: translateY(-42%);
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 8px 22px rgb(21 65 104 / 20%);
+  box-shadow: 0 12px 30px rgb(21 65 104 / 24%);
   color: var(--text);
+}
+
+.country-info-card[data-placement] {
+  transform: none;
+}
+
+.country-info-card::before {
+  position: absolute;
+  top: -9px;
+  left: var(--country-info-arrow-left, 50%);
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-right: 9px solid transparent;
+  border-bottom: 9px solid var(--surface);
+  border-left: 9px solid transparent;
+  content: "";
+  filter: drop-shadow(0 -1px 1px rgb(21 65 104 / 12%));
+}
+
+.country-info-card[data-placement="above"]::before {
+  top: auto;
+  bottom: -9px;
+  border-top: 9px solid var(--surface);
+  border-bottom: 0;
+  filter: drop-shadow(0 1px 1px rgb(21 65 104 / 12%));
 }
 
 .country-info-close {
@@ -1183,12 +1209,18 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-right: 22px;
+  min-height: 48px;
+  padding-right: 24px;
 }
 
 .country-info-flag {
-  font-size: 46px;
-  line-height: 1;
+  display: block;
+  width: 62px;
+  height: 42px;
+  flex: 0 0 62px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  object-fit: cover;
 }
 
 .country-info-heading h2 {
@@ -1204,15 +1236,15 @@ button {
 
 .country-info-details {
   display: grid;
-  gap: 11px;
-  margin: 15px 0 0;
-  padding-top: 13px;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
 }
 
 .country-info-details div {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
@@ -1220,29 +1252,35 @@ button {
 
 .country-info-details dt {
   display: flex;
+  flex: 0 0 42%;
   align-items: center;
   gap: 7px;
   color: var(--text-muted);
 }
 
+.country-info-details dt svg {
+  flex: 0 0 auto;
+  color: var(--blue);
+}
+
 .country-info-details dd {
   min-width: 0;
-  max-width: 65%;
+  max-width: 58%;
   margin: 0;
   font-weight: 650;
+  line-height: 1.35;
   text-align: right;
   overflow-wrap: anywhere;
 }
 
-.country-info-source {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--text-muted);
-  font-size: 11px;
-  text-underline-offset: 2px;
+.country-info-weather-value span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.country-info-source:hover {
+.country-info-weather-value svg {
+  flex: 0 0 auto;
   color: var(--blue);
 }
 
@@ -1850,8 +1888,14 @@ button {
     right: 14px;
     bottom: 14px;
     width: min(290px, calc(100% - 28px));
+    max-height: calc(100% - 28px);
+    overflow-y: auto;
     padding: 14px;
     transform: none;
+  }
+
+  .country-info-card::before {
+    left: 50%;
   }
 
   .app-shell.is-home-page .destinations-section {

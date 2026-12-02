@@ -1,18 +1,24 @@
 import {
   ArrowRight,
+  Cloud,
+  CloudRain,
   Compass,
+  Coins,
   Globe2,
   MapPin,
   Search,
   Star,
+  Sun,
   Users,
   X,
 } from "lucide-react";
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
 } from "react";
@@ -29,11 +35,41 @@ import PageSection from "../components/ui/PageSection";
 import WorldMap from "../components/ui/WorldMap";
 import {
   getCountryByNumericCode,
+  type CountryCurrency,
   type CountryDetails,
 } from "../services/countryService";
+import {
+  getCurrentWeather,
+  type CurrentWeather,
+} from "../services/weatherService";
 
 const flightRoute =
   "M8 78 C 28 36, 54 18, 86 39 C 113 58, 137 81, 163 58 C 190 35, 213 12, 244 21";
+
+type CountryWeatherState =
+  | { numericCode: string; status: "loading" }
+  | { numericCode: string; status: "success"; weather: CurrentWeather }
+  | { numericCode: string; status: "error"; message: string };
+
+type CountryCardPosition = {
+  left: number;
+  top: number;
+  arrowLeft: number;
+  placement: "above" | "below";
+};
+
+function getCurrencyLabel(currencies: CountryCurrency[]) {
+  if (!currencies.length) {
+    return "Não informado";
+  }
+
+  return currencies
+    .map(
+      ({ code, name, symbol }) =>
+        `${name} (${code})${symbol ? ` · ${symbol}` : ""}`,
+    )
+    .join(", ");
+}
 
 export default function TravelWorldPage() {
   const flightMaskId = `flight-reveal-${useId().replace(/:/g, "")}`;
@@ -47,6 +83,10 @@ export default function TravelWorldPage() {
     useState<CountryDetails | null>(null);
   const [countryLoading, setCountryLoading] = useState(false);
   const [countryError, setCountryError] = useState<string | null>(null);
+  const [countryWeather, setCountryWeather] =
+    useState<CountryWeatherState | null>(null);
+  const [countryCardPosition, setCountryCardPosition] =
+    useState<CountryCardPosition | null>(null);
   const [countryQuery, setCountryQuery] = useState("");
   const [countryFilterQuery, setCountryFilterQuery] = useState("");
   const [countrySearchError, setCountrySearchError] = useState<string | null>(
@@ -62,10 +102,73 @@ export default function TravelWorldPage() {
   });
   const countrySearchFormRef = useRef<HTMLFormElement>(null);
   const countryDropdownRef = useRef<HTMLDivElement>(null);
+  const countryInfoCardRef = useRef<HTMLElement>(null);
   const countryOptions = searchCountries(countryFilterQuery);
   const selectedIslandDetails = selectedIslandName
     ? islandGroupDetails[selectedIslandName]
     : null;
+  const selectedCountryWeather =
+    selectedNumericCode &&
+    countryWeather?.numericCode === selectedNumericCode
+      ? countryWeather
+      : null;
+  const selectedCountryCode =
+    selectedIslandDetails?.countryCode ?? selectedCountry?.alpha2Code;
+  const selectedCountryFlag = selectedCountryCode
+    ? `https://flagcdn.com/w80/${selectedCountryCode.toLowerCase()}.png`
+    : null;
+  const WeatherIcon =
+    selectedCountryWeather?.status === "success"
+      ? selectedCountryWeather.weather.kind === "rain"
+        ? CloudRain
+        : selectedCountryWeather.weather.kind === "clear" &&
+            selectedCountryWeather.weather.isDay
+          ? Sun
+          : Cloud
+      : Cloud;
+  const countryInfoCardStyle = countryCardPosition
+    ? ({
+        left: countryCardPosition.left,
+        top: countryCardPosition.top,
+        "--country-info-arrow-left": `${countryCardPosition.arrowLeft}px`,
+      } as CSSProperties)
+    : undefined;
+  const weatherRow = (
+    <div>
+      <dt>
+        <Cloud aria-hidden="true" size={15} />
+        Meteorologia
+      </dt>
+      <dd
+        className="country-info-weather-value"
+        role={
+          selectedCountryWeather?.status === "loading" ||
+          !selectedCountryWeather
+            ? "status"
+            : undefined
+        }
+        title={
+          selectedCountryWeather?.status === "error"
+            ? selectedCountryWeather.message
+            : undefined
+        }
+      >
+        {selectedCountryWeather?.status === "success" ? (
+          <span>
+            <WeatherIcon aria-hidden="true" size={15} />
+            {new Intl.NumberFormat("pt-PT", {
+              maximumFractionDigits: 1,
+            }).format(selectedCountryWeather.weather.temperature)}
+            °C · {selectedCountryWeather.weather.condition}
+          </span>
+        ) : selectedCountryWeather?.status === "error" ? (
+          "Indisponível"
+        ) : (
+          "A carregar..."
+        )}
+      </dd>
+    </div>
+  );
 
   const updateCountryDropdownPosition = () => {
     const form = countrySearchFormRef.current;
@@ -126,14 +229,78 @@ export default function TravelWorldPage() {
   }, []);
 
   useEffect(() => {
-    if (!selectedNumericCode || selectedIslandName) {
+    if (!selectedNumericCode) {
       return;
     }
 
     const controller = new AbortController();
+    const loadWeather = (
+      city: string,
+      countryCode: string,
+      numericCode: string,
+    ) => {
+      void getCurrentWeather(city, countryCode, controller.signal)
+        .then((weather) => {
+          if (!controller.signal.aborted) {
+            setCountryWeather({
+              numericCode,
+              status: "success",
+              weather,
+            });
+          }
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) {
+            return;
+          }
+
+          setCountryWeather({
+            numericCode,
+            status: "error",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Não foi possível carregar a meteorologia.",
+          });
+        });
+    };
+
+    if (selectedIslandDetails) {
+      loadWeather(
+        selectedIslandDetails.weatherCity,
+        selectedIslandDetails.countryCode,
+        selectedNumericCode,
+      );
+      return () => controller.abort();
+    }
 
     void getCountryByNumericCode(selectedNumericCode, controller.signal)
-      .then(setSelectedCountry)
+      .then((country) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setSelectedCountry(country);
+
+        if (!country.capital) {
+          setCountryWeather({
+            numericCode: country.numericCode,
+            status: "error",
+            message: "Este país não tem uma capital registada.",
+          });
+          return;
+        }
+
+        setCountryWeather({
+          numericCode: country.numericCode,
+          status: "loading",
+        });
+        loadWeather(
+          country.capital,
+          country.alpha2Code,
+          country.numericCode,
+        );
+      })
       .catch((error: unknown) => {
         if (controller.signal.aborted) {
           return;
@@ -152,13 +319,177 @@ export default function TravelWorldPage() {
       });
 
     return () => controller.abort();
-  }, [selectedIslandName, selectedNumericCode]);
+  }, [selectedIslandDetails, selectedIslandName, selectedNumericCode]);
+
+  useLayoutEffect(() => {
+    const section = document.getElementById("inicio");
+    const card = countryInfoCardRef.current;
+    let animationFrame = 0;
+
+    const updatePosition = () => {
+      if (
+        !selectedNumericCode ||
+        !section ||
+        !card ||
+        window.matchMedia("(max-width: 680px)").matches
+      ) {
+        setCountryCardPosition(null);
+        return;
+      }
+
+      const sectionBounds = section.getBoundingClientRect();
+      let pointX: number;
+      let pointY: number;
+
+      if (selectedIslandName) {
+        const islandBounds = Array.from(
+          section.querySelectorAll<SVGPathElement>(
+            ".world-map path[data-island-group]",
+          ),
+        )
+          .filter((path) => path.dataset.islandGroup === selectedIslandName)
+          .map((path) => path.getBoundingClientRect())
+          .filter((bounds) => bounds.width > 0 && bounds.height > 0);
+
+        if (!islandBounds.length) {
+          setCountryCardPosition(null);
+          return;
+        }
+
+        const left = Math.min(...islandBounds.map((bounds) => bounds.left));
+        const right = Math.max(...islandBounds.map((bounds) => bounds.right));
+        const top = Math.min(...islandBounds.map((bounds) => bounds.top));
+        const bottom = Math.max(...islandBounds.map((bounds) => bounds.bottom));
+        pointX = (left + right) / 2;
+        pointY = (top + bottom) / 2;
+      } else {
+        const path = section.querySelector<SVGPathElement>(
+          `.world-map path[data-numeric-code="${selectedNumericCode}"]`,
+        );
+        const map = path?.ownerSVGElement;
+        const matrix = path?.getScreenCTM();
+
+        if (!path || !map || !matrix) {
+          setCountryCardPosition(null);
+          return;
+        }
+
+        const pathBounds = path.getBBox();
+        const point = map.createSVGPoint();
+        point.x = pathBounds.x + pathBounds.width / 2;
+        point.y = pathBounds.y + pathBounds.height / 2;
+        const countryPoint = point.matrixTransform(matrix);
+        pointX = countryPoint.x;
+        pointY = countryPoint.y;
+      }
+
+      const cardBounds = card.getBoundingClientRect();
+      const cardWidth = cardBounds.width || 330;
+      const cardHeight = cardBounds.height || 200;
+      const left = Math.max(
+        12,
+        Math.min(
+          pointX - sectionBounds.left - cardWidth / 2,
+          sectionBounds.width - cardWidth - 12,
+        ),
+      );
+      let top = pointY - sectionBounds.top + 16;
+      let placement: CountryCardPosition["placement"] = "below";
+
+      if (top + cardHeight > sectionBounds.height - 12) {
+        top = pointY - sectionBounds.top - cardHeight - 16;
+        placement = "above";
+      }
+
+      top = Math.max(
+        12,
+        Math.min(top, sectionBounds.height - cardHeight - 12),
+      );
+
+      const arrowLeft = Math.max(
+        24,
+        Math.min(pointX - sectionBounds.left - left, cardWidth - 24),
+      );
+
+      setCountryCardPosition((current) => {
+        if (
+          current &&
+          Math.abs(current.left - left) < 1 &&
+          Math.abs(current.top - top) < 1 &&
+          Math.abs(current.arrowLeft - arrowLeft) < 1 &&
+          current.placement === placement
+        ) {
+          return current;
+        }
+
+        return { left, top, arrowLeft, placement };
+      });
+    };
+
+    const schedulePositionUpdate = () => {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = requestAnimationFrame(updatePosition);
+    };
+
+    schedulePositionUpdate();
+
+    if (
+      !selectedNumericCode ||
+      !section ||
+      !card ||
+      window.matchMedia("(max-width: 680px)").matches
+    ) {
+      return () => cancelAnimationFrame(animationFrame);
+    }
+
+    const path = selectedIslandName
+      ? Array.from(
+          section.querySelectorAll<SVGPathElement>(
+            ".world-map path[data-island-group]",
+          ),
+        ).find((island) => island.dataset.islandGroup === selectedIslandName)
+      : section.querySelector<SVGPathElement>(
+          `.world-map path[data-numeric-code="${selectedNumericCode}"]`,
+        );
+    const mapGroup = path?.parentElement;
+    const resizeObserver = new ResizeObserver(schedulePositionUpdate);
+    resizeObserver.observe(section);
+    resizeObserver.observe(card);
+    const mapObserver = new MutationObserver(schedulePositionUpdate);
+
+    if (mapGroup) {
+      mapObserver.observe(mapGroup, {
+        attributes: true,
+        attributeFilter: ["transform"],
+      });
+    }
+
+    window.addEventListener("resize", schedulePositionUpdate);
+
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      resizeObserver.disconnect();
+      mapObserver.disconnect();
+      window.removeEventListener("resize", schedulePositionUpdate);
+    };
+  }, [
+    countryError,
+    countryLoading,
+    countryWeather,
+    selectedCountry,
+    selectedIslandName,
+    selectedNumericCode,
+  ]);
 
   const handleCountrySelect = (
     numericCode: string,
     islandName?: string,
   ) => {
     const selectedLocationName = islandName ?? null;
+    const hasSpecificIslandDetails = Boolean(
+      selectedLocationName && islandGroupDetails[selectedLocationName],
+    );
+    const shouldLoadCountry = !hasSpecificIslandDetails;
 
     if (
       numericCode === selectedNumericCode &&
@@ -168,6 +499,7 @@ export default function TravelWorldPage() {
       setSelectedIslandName(null);
       setSelectedCountry(null);
       setCountryError(null);
+      setCountryWeather(null);
       setCountryLoading(false);
       return;
     }
@@ -177,13 +509,15 @@ export default function TravelWorldPage() {
     if (numericCode === selectedNumericCode) {
       setSelectedCountry(null);
       setCountryError(null);
-      setCountryLoading(selectedLocationName === null);
+      setCountryWeather(null);
+      setCountryLoading(shouldLoadCountry);
       return;
     }
 
     setSelectedCountry(null);
     setCountryError(null);
-    setCountryLoading(selectedLocationName === null);
+    setCountryWeather(null);
+    setCountryLoading(shouldLoadCountry);
     setSelectedNumericCode(numericCode);
   };
 
@@ -200,6 +534,7 @@ export default function TravelWorldPage() {
       if (selectedIslandName) {
         setSelectedCountry(null);
         setCountryError(null);
+        setCountryWeather(null);
         setCountryLoading(true);
       }
 
@@ -209,6 +544,7 @@ export default function TravelWorldPage() {
     setSelectedIslandName(null);
     setSelectedCountry(null);
     setCountryError(null);
+    setCountryWeather(null);
     setCountryLoading(true);
     setSelectedNumericCode(country.numericCode);
   };
@@ -437,7 +773,13 @@ export default function TravelWorldPage() {
           </svg>
         </div>
         {selectedNumericCode && (
-          <aside className="country-info-card" aria-live="polite">
+          <aside
+            aria-live="polite"
+            className="country-info-card"
+            data-placement={countryCardPosition?.placement}
+            ref={countryInfoCardRef}
+            style={countryInfoCardStyle}
+          >
             <button
               className="country-info-close"
               type="button"
@@ -447,6 +789,7 @@ export default function TravelWorldPage() {
                 setSelectedIslandName(null);
                 setSelectedCountry(null);
                 setCountryError(null);
+                setCountryWeather(null);
                 setCountryLoading(false);
               }}
             >
@@ -457,9 +800,16 @@ export default function TravelWorldPage() {
             {(selectedIslandDetails || selectedCountry) && (
               <>
                 <div className="country-info-heading">
-                  <span className="country-info-flag" aria-hidden="true">
-                    {selectedIslandDetails?.countryFlag ?? selectedCountry?.flag}
-                  </span>
+                  {selectedCountryFlag && (
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="country-info-flag"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      src={selectedCountryFlag}
+                    />
+                  )}
                   <div>
                     <h2>{selectedIslandName ?? selectedCountry?.name}</h2>
                     <p>
@@ -501,15 +851,15 @@ export default function TravelWorldPage() {
                           )}
                         </dd>
                       </div>
+                      <div>
+                        <dt>
+                          <Coins aria-hidden="true" size={15} />
+                          Moeda
+                        </dt>
+                        <dd>{selectedIslandDetails.currency}</dd>
+                      </div>
+                      {weatherRow}
                     </dl>
-                    <a
-                      className="country-info-source"
-                      href={selectedIslandDetails.sourceUrl}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Fonte: Wikipédia
-                    </a>
                   </>
                 ) : (
                   <dl className="country-info-details">
@@ -540,6 +890,16 @@ export default function TravelWorldPage() {
                             )}
                       </dd>
                     </div>
+                    <div>
+                      <dt>
+                        <Coins aria-hidden="true" size={15} />
+                        Moeda
+                      </dt>
+                      <dd>
+                        {getCurrencyLabel(selectedCountry?.currencies ?? [])}
+                      </dd>
+                    </div>
+                    {weatherRow}
                   </dl>
                 )}
               </>

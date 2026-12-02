@@ -398,6 +398,7 @@ export default function WorldMap({
                 aria-pressed={isSelected}
                 className={`world-map-country${isSelected ? " is-selected" : ""}`}
                 data-numeric-code={numericCode}
+                data-island-group={islandGroup}
                 d={path}
                 fill={getCountryFill(
                   numericCode,
