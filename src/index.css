@@ -1562,20 +1562,17 @@ button {
   font-weight: 800;
 }
 
-.social-links > span {
-  display: grid;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border-radius: 50%;
-  background: #f6f8fc;
-  color: #183452;
-  font-size: 12px;
-  font-weight: 800;
+.social-links i,
+.social-links svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
-.play-mark {
-  font-size: 8px;
+.social-links i {
+  font-size: 14px;
+  line-height: 14px;
+  text-align: center;
 }
 
 .visually-hidden {

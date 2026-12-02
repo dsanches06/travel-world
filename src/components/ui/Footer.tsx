@@ -20,20 +20,22 @@ export default function Footer() {
       <div className="footer-bottom" id="contato">
         <p>TravelWorld © 2026. Todos os direitos reservados.</p>
         <div className="social-links" aria-label="Redes sociais">
-          <span aria-label="Facebook">
-            f
-          </span>
-          <span aria-label="Instagram">
-            <Camera aria-hidden="true" size={15} />
-          </span>
-          <span aria-label="YouTube">
-            <span aria-hidden="true" className="play-mark">
-              ▶
-            </span>
-          </span>
-          <span aria-label="LinkedIn">
-            in
-          </span>
+          <a
+            aria-label="LinkedIn"
+            href="https://www.linkedin.com/in/danilson-sanches/"
+            rel="noreferrer"
+            target="_blank"
+          >
+            <i aria-hidden="true" className="fab fa-linkedin-in" />
+          </a>
+          <a
+            aria-label="GitHub"
+            href="https://github.com/dsanches06/travel-world"
+            rel="noreferrer"
+            target="_blank"
+          >
+            <i aria-hidden="true" className="fab fa-github" />
+          </a>
         </div>
       </div>
     </footer>
