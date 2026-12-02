@@ -23,6 +23,7 @@ import {
   searchCountries,
   type CountrySearchOption,
 } from "../data/countrySearch";
+import { destinations } from "../data/destinations";
 import { islandGroupDetails } from "../data/islandGroupDetails";
 import PageSection from "../components/ui/PageSection";
 import WorldMap from "../components/ui/WorldMap";
@@ -31,43 +32,6 @@ import {
   type CountryDetails,
 } from "../services/countryService";
 
-const destinations = [
-  {
-    name: "França",
-    flagImage: "https://flagcdn.com/w40/fr.png",
-    description: "Arte, cultura e romance",
-    image:
-      "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Itália",
-    flagImage: "https://flagcdn.com/w40/it.png",
-    description: "História em cada esquina",
-    image:
-      "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Japão",
-    flagImage: "https://flagcdn.com/w40/jp.png",
-    description: "Tradição e inovação",
-    image:
-      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Canadá",
-    flagImage: "https://flagcdn.com/w40/ca.png",
-    description: "Natureza sem limites",
-    image:
-      "https://images.unsplash.com/photo-1517935706615-2717063c2225?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Brasil",
-    flagImage: "https://flagcdn.com/w40/br.png",
-    description: "Cores, praias e energia",
-    image:
-      "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=480&q=80",
-  },
-];
 const flightRoute =
   "M8 78 C 28 36, 54 18, 86 39 C 113 58, 137 81, 163 58 C 190 35, 213 12, 244 21";
 
