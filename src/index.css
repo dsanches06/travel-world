@@ -459,7 +459,7 @@ button {
 
 :root[data-theme="dark"] .hero-heading,
 :root[data-theme="dark"] .hero-description,
-:root[data-theme="dark"] .flight-plane {
+:root[data-theme="dark"] .flight-plane-icon {
   color: #123154;
 }
 
@@ -514,9 +514,9 @@ button {
 .flight-path {
   position: absolute;
   z-index: 1;
-  top: 150px;
+  top: 170px;
   left: calc(clamp(18px, 2vw, 30px) + 10px);
-  width: 290px;
+  width: 350px;
   height: 100px;
   pointer-events: none;
 }
@@ -528,7 +528,7 @@ button {
   transform: translateY(-3px);
 }
 
-.flight-trail path {
+.flight-trail-path {
   fill: none;
   stroke: #438fe1;
   stroke-dasharray: 6 7;
@@ -536,12 +536,20 @@ button {
   stroke-width: 2;
 }
 
-.flight-plane {
-  position: absolute;
-  top: 1px;
-  right: 50px;
-  color: #123154;
-  transform: rotate(28deg);
+.flight-plane-icon {
+  fill: none;
+  stroke: #123154;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.flight-plane-static {
+  display: none;
+}
+
+.flight-trail-static {
+  display: none;
 }
 
 .search-line {
@@ -1208,9 +1216,6 @@ button {
     transform-origin: top right;
   }
 
-  .flight-plane {
-    right: 0;
-  }
   .country-info-card {
     top: auto;
     right: 14px;
@@ -1378,6 +1383,16 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .flight-plane-motion,
+  .flight-trail-animated {
+    display: none;
+  }
+
+  .flight-plane-static,
+  .flight-trail-static {
+    display: inline;
+  }
+
   *,
   *::before,
   *::after {

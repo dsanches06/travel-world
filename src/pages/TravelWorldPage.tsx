@@ -3,13 +3,12 @@ import {
   Compass,
   Globe2,
   MapPin,
-  Plane,
   Search,
   Star,
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router";
 import PageSection from "../components/ui/PageSection";
 import WorldMap from "../components/ui/WorldMap";
@@ -37,12 +36,15 @@ const destinations = [
   { name: "Canadá" },
 ];
 const popularDestinations = ["França", "Itália", "Japão", "Canadá", "Brasil"];
+const flightRoute =
+  "M8 78 C 28 36, 54 18, 86 39 C 113 58, 137 81, 163 58 C 190 35, 213 12, 244 21";
 
 function SkeletonLine({ className = "" }: { className?: string }) {
   return <span aria-hidden="true" className={`skeleton-line ${className}`.trim()} />;
 }
 
 export default function TravelWorldPage() {
+  const flightMaskId = `flight-reveal-${useId().replace(/:/g, "")}`;
   const [selectedNumericCode, setSelectedNumericCode] = useState<string | null>(
     null,
   );
@@ -138,12 +140,63 @@ export default function TravelWorldPage() {
         <div className="flight-path" aria-hidden="true">
           <svg
             className="flight-trail"
-            viewBox="0 0 260 100"
+            viewBox="0 0 320 100"
             preserveAspectRatio="none"
           >
-            <path d="M8 78 C 20 30, 48 27, 73 45 C 105 70, 139 87, 173 51" />
+            <defs>
+              <mask id={flightMaskId} maskUnits="userSpaceOnUse">
+                <path
+                  d={flightRoute}
+                  fill="none"
+                  pathLength="1000"
+                  stroke="white"
+                  strokeDasharray="1000"
+                  strokeDashoffset="1000"
+                  strokeWidth="4"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    dur="3.6s"
+                    fill="freeze"
+                    from="1000"
+                    to="0"
+                  />
+                </path>
+              </mask>
+            </defs>
+            <path
+              className="flight-trail-path flight-trail-animated"
+              d={flightRoute}
+              mask={`url(#${flightMaskId})`}
+            />
+            <path
+              className="flight-trail-path flight-trail-static"
+              d={flightRoute}
+            />
+            <g className="flight-plane-motion">
+              <animateMotion
+                dur="3.6s"
+                fill="freeze"
+                path={flightRoute}
+                rotate="auto"
+              />
+              <path
+                className="flight-plane-icon"
+                d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"
+                transform="translate(-12 -12) rotate(45 12 12)"
+              />
+            </g>
+            <g
+              className="flight-plane-static"
+              transform="translate(173 51)"
+            >
+              <path
+                className="flight-plane-icon"
+                d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"
+                transform="translate(-12 -12) rotate(45 12 12)"
+              />
+            </g>
           </svg>
-          <Plane className="flight-plane" size={30} strokeWidth={1.5} />
         </div>
         {selectedNumericCode && (
           <aside className="country-info-card" aria-live="polite">
