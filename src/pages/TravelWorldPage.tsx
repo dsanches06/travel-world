@@ -8,8 +8,21 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { Link } from "react-router";
+import { createPortal } from "react-dom";
+import {
+  resolveCountrySearch,
+  searchCountries,
+  type CountrySearchOption,
+} from "../data/countrySearch";
 import PageSection from "../components/ui/PageSection";
 import WorldMap from "../components/ui/WorldMap";
 import {
@@ -55,6 +68,80 @@ export default function TravelWorldPage() {
     useState<CountryDetails | null>(null);
   const [countryLoading, setCountryLoading] = useState(false);
   const [countryError, setCountryError] = useState<string | null>(null);
+  const [countryQuery, setCountryQuery] = useState("");
+  const [countryFilterQuery, setCountryFilterQuery] = useState("");
+  const [countrySearchError, setCountrySearchError] = useState<string | null>(
+    null,
+  );
+  const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
+  const [activeCountryOption, setActiveCountryOption] = useState(-1);
+  const [countryDropdownPosition, setCountryDropdownPosition] = useState({
+    left: 0,
+    top: 0,
+    width: 0,
+    maxHeight: 240,
+  });
+  const countrySearchFormRef = useRef<HTMLFormElement>(null);
+  const countryDropdownRef = useRef<HTMLDivElement>(null);
+  const countryOptions = searchCountries(countryFilterQuery);
+
+  const updateCountryDropdownPosition = () => {
+    const form = countrySearchFormRef.current;
+
+    if (!form) {
+      return;
+    }
+
+    const bounds = form.getBoundingClientRect();
+    const width = Math.min(bounds.width, window.innerWidth - 16);
+
+    setCountryDropdownPosition({
+      left: Math.max(8, Math.min(bounds.left, window.innerWidth - width - 8)),
+      top: bounds.bottom + 6,
+      width,
+      maxHeight: Math.max(
+        80,
+        Math.min(280, window.innerHeight - bounds.bottom - 12),
+      ),
+    });
+  };
+
+  useEffect(() => {
+    if (!isCountryDropdownOpen) {
+      return;
+    }
+
+    const syncPosition = () => updateCountryDropdownPosition();
+    window.addEventListener("resize", syncPosition);
+    window.addEventListener("scroll", syncPosition, true);
+
+    return () => {
+      window.removeEventListener("resize", syncPosition);
+      window.removeEventListener("scroll", syncPosition, true);
+    };
+  }, [isCountryDropdownOpen]);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) {
+        return;
+      }
+
+      if (
+        countrySearchFormRef.current?.contains(event.target) ||
+        countryDropdownRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
+      setIsCountryDropdownOpen(false);
+      setActiveCountryOption(-1);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
 
   useEffect(() => {
     if (!selectedNumericCode) {
@@ -115,6 +202,77 @@ export default function TravelWorldPage() {
     setSelectedNumericCode(numericCode);
   };
 
+  const selectCountryFromSearch = (country: CountrySearchOption) => {
+    setCountryQuery(country.name);
+    setCountryFilterQuery("");
+    setCountrySearchError(null);
+    setIsCountryDropdownOpen(false);
+    setActiveCountryOption(-1);
+
+    if (country.numericCode === selectedNumericCode) {
+      setSelectedIslandName(null);
+      return;
+    }
+
+    setSelectedIslandName(null);
+    setSelectedCountry(null);
+    setCountryError(null);
+    setCountryLoading(true);
+    setSelectedNumericCode(country.numericCode);
+  };
+
+  const handleCountrySearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const match = resolveCountrySearch(countryQuery);
+
+    if (!match) {
+      setCountrySearchError(
+        countryQuery.trim()
+          ? "Escolha um país da lista ou escreva o nome completo."
+          : "Não foi encontrado nenhum país com esse nome.",
+      );
+      return;
+    }
+
+    selectCountryFromSearch(match);
+  };
+
+  const handleCountrySearchKeyDown = (
+    event: KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setIsCountryDropdownOpen(true);
+      updateCountryDropdownPosition();
+      setActiveCountryOption((current) => {
+        if (!countryOptions.length) {
+          return -1;
+        }
+
+        if (event.key === "ArrowDown") {
+          return (current + 1) % countryOptions.length;
+        }
+
+        return current <= 0 ? countryOptions.length - 1 : current - 1;
+      });
+    } else if (event.key === "Escape") {
+      setIsCountryDropdownOpen(false);
+      setActiveCountryOption(-1);
+    } else if (
+      event.key === "Enter" &&
+      isCountryDropdownOpen &&
+      activeCountryOption >= 0
+    ) {
+      const country = countryOptions[activeCountryOption];
+
+      if (country) {
+        event.preventDefault();
+        selectCountryFromSearch(country);
+      }
+    }
+  };
+
   return (
     <>
       <PageSection
@@ -132,10 +290,97 @@ export default function TravelWorldPage() {
           <p className="hero-description">
             Explore países, conheça bandeiras e planeie a sua próxima viagem!
           </p>
-          <div className="search-placeholder" aria-hidden="true">
-            <Search size={18} />
-            <SkeletonLine className="search-line" />
-          </div>
+          <form
+            className="country-search-form"
+            onBlur={(event) => {
+              const nextTarget = event.relatedTarget;
+
+              if (
+                nextTarget instanceof Node &&
+                event.currentTarget.contains(nextTarget)
+              ) {
+                return;
+              }
+
+              setIsCountryDropdownOpen(false);
+              setActiveCountryOption(-1);
+            }}
+            onSubmit={handleCountrySearch}
+            ref={countrySearchFormRef}
+            role="search"
+          >
+            <Search aria-hidden="true" size={18} />
+            <input
+              aria-label="Pesquisar país"
+              aria-activedescendant={
+                activeCountryOption >= 0
+                  ? `country-option-${countryOptions[activeCountryOption]?.numericCode}`
+                  : undefined
+              }
+              aria-autocomplete="list"
+              aria-controls="country-search-options"
+              aria-expanded={isCountryDropdownOpen}
+              autoComplete="off"
+              onFocus={() => {
+                setIsCountryDropdownOpen(true);
+                updateCountryDropdownPosition();
+              }}
+              onClick={() => {
+                setIsCountryDropdownOpen(true);
+                updateCountryDropdownPosition();
+              }}
+              onChange={(event) => {
+                setCountryQuery(event.target.value);
+                setCountryFilterQuery(event.target.value);
+                setCountrySearchError(null);
+                setActiveCountryOption(-1);
+                setIsCountryDropdownOpen(true);
+              }}
+              onKeyDown={handleCountrySearchKeyDown}
+              placeholder="Pesquisar país..."
+              role="combobox"
+              value={countryQuery}
+            />
+            <button type="submit" aria-label="Pesquisar país">
+              <ArrowRight aria-hidden="true" size={17} />
+            </button>
+          </form>
+          {isCountryDropdownOpen &&
+            createPortal(
+              <div
+                className="country-search-dropdown"
+                id="country-search-options"
+                ref={countryDropdownRef}
+                role="listbox"
+                style={countryDropdownPosition}
+              >
+                {countryOptions.length ? (
+                  countryOptions.map((country, index) => (
+                    <div
+                      aria-selected={activeCountryOption === index}
+                      className="country-search-option"
+                      id={`country-option-${country.numericCode}`}
+                      key={country.numericCode}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => selectCountryFromSearch(country)}
+                      role="option"
+                    >
+                      {country.name}
+                    </div>
+                  ))
+                ) : (
+                  <p className="country-search-empty" role="status">
+                    Nenhum país encontrado.
+                  </p>
+                )}
+              </div>,
+              document.body,
+            )}
+          {countrySearchError && (
+            <p className="country-search-error" role="alert">
+              {countrySearchError}
+            </p>
+          )}
         </div>
         <div className="flight-path" aria-hidden="true">
           <svg
