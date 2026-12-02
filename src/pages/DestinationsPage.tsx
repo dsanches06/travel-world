@@ -1,27 +1,24 @@
 import { MapPin } from "lucide-react";
 import PageSection from "../components/ui/PageSection";
-
-const destinations = ["França", "Itália", "Japão", "Canadá"];
+import { searchCountries } from "../data/countrySearch";
 
 function SkeletonLine({ className = "" }: { className?: string }) {
   return <span aria-hidden="true" className={`skeleton-line ${className}`.trim()} />;
 }
 
 export default function DestinationsPage() {
+  const countries = searchCountries("");
+
   return (
     <PageSection className="content-page" id="destinos" title="Destinos">
-      <div className="destination-grid">
-        {destinations.map((destination, index) => (
+      <div className="all-destinations-grid">
+        {countries.map(({ name, numericCode }) => (
           <article
-            className={`destination-card destination-card-${index + 1}`}
-            key={destination}
-            aria-label={`Prévia de destino: ${destination}`}
+            className="all-destination-card"
+            key={numericCode}
           >
-            <div className="destination-image-placeholder" aria-hidden="true" />
-            <div className="destination-card-content" aria-hidden="true">
-              <SkeletonLine className="destination-name-line" />
-              <SkeletonLine className="destination-description-line" />
-            </div>
+            <MapPin aria-hidden="true" size={18} />
+            <h2>{name}</h2>
           </article>
         ))}
       </div>

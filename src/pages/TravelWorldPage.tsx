@@ -34,28 +34,42 @@ import {
 const destinations = [
   {
     name: "França",
+    flagImage: "https://flagcdn.com/w40/fr.png",
+    description: "Arte, cultura e romance",
     image:
       "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=480&q=80",
   },
   {
     name: "Itália",
+    flagImage: "https://flagcdn.com/w40/it.png",
+    description: "História em cada esquina",
     image:
       "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=480&q=80",
   },
   {
     name: "Japão",
+    flagImage: "https://flagcdn.com/w40/jp.png",
+    description: "Tradição e inovação",
     image:
       "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=480&q=80",
   },
-  { name: "Canadá" },
+  {
+    name: "Canadá",
+    flagImage: "https://flagcdn.com/w40/ca.png",
+    description: "Natureza sem limites",
+    image:
+      "https://images.unsplash.com/photo-1517935706615-2717063c2225?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Brasil",
+    flagImage: "https://flagcdn.com/w40/br.png",
+    description: "Cores, praias e energia",
+    image:
+      "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=480&q=80",
+  },
 ];
-const popularDestinations = ["França", "Itália", "Japão", "Canadá", "Brasil"];
 const flightRoute =
   "M8 78 C 28 36, 54 18, 86 39 C 113 58, 137 81, 163 58 C 190 35, 213 12, 244 21";
-
-function SkeletonLine({ className = "" }: { className?: string }) {
-  return <span aria-hidden="true" className={`skeleton-line ${className}`.trim()} />;
-}
 
 export default function TravelWorldPage() {
   const flightMaskId = `flight-reveal-${useId().replace(/:/g, "")}`;
@@ -595,41 +609,73 @@ export default function TravelWorldPage() {
               <span>Destinos populares</span>
             </div>
             <div className="popular-items">
-              {popularDestinations.map((destination) => (
-                <div className="popular-item" key={destination} aria-hidden="true">
-                  <SkeletonLine className="popular-thumb" />
-                  <SkeletonLine className="popular-label" />
-                  <span className="popular-chevron">›</span>
-                </div>
-              ))}
-            </div>
-          </aside>
-          <div className="destination-grid" aria-label="Prévia dos cartões de destino">
-            {destinations.map(({ image, name }, index) => (
-              <article
-                className={`destination-card destination-card-${index + 1}`}
-                key={name}
-                aria-label={`Destino popular: ${name}`}
-              >
-                {image && (
+              {destinations.map(({ flagImage, name }) => (
+                <div className="popular-item" key={name}>
                   <img
-                    className="destination-card-photo"
-                    src={image}
+                    className="popular-thumb"
+                    src={flagImage}
                     alt=""
                     aria-hidden="true"
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
                   />
-                )}
-                <div className="destination-image-placeholder" aria-hidden="true" />
-                <div className="destination-card-content">
-                  <h3 className="destination-card-name">{name}</h3>
-                  <SkeletonLine className="destination-name-line" />
-                  <SkeletonLine className="destination-description-line" />
+                  <span className="popular-label">{name}</span>
                 </div>
-              </article>
-            ))}
+              ))}
+            </div>
+          </aside>
+          <div
+            className="destination-carousel"
+            role="region"
+            aria-label="Destinos populares"
+            aria-roledescription="carrossel"
+          >
+            <div className="destination-grid">
+              {[false, true].map((isClone) => (
+                <div
+                  className="destination-carousel-group"
+                  key={isClone ? "clone" : "destinations"}
+                  aria-hidden={isClone}
+                >
+                  {destinations.map(
+                    ({ description, flagImage, image, name }, index) => (
+                      <article
+                        className={`destination-card destination-card-${index + 1}`}
+                        key={name}
+                        aria-label={`Destino popular: ${name}`}
+                      >
+                        <img
+                          className="destination-card-photo"
+                          src={image}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="destination-card-content">
+                          <div className="destination-card-heading">
+                            <img
+                              className="destination-card-flag"
+                              src={flagImage}
+                              alt=""
+                              aria-hidden="true"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <h3 className="destination-card-name">{name}</h3>
+                          </div>
+                          <p className="destination-card-description">
+                            {description}
+                          </p>
+                        </div>
+                      </article>
+                    ),
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </PageSection>
