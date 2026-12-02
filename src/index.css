@@ -346,26 +346,34 @@ button {
 }
 
 .destinations-page .destination-showcase-card {
-  min-height: 340px;
+  min-height: 280px;
+}
+
+@media (min-width: 851px) {
+  .destinations-page .destination-showcase-card {
+    width: 100%;
+    max-width: 290px;
+    justify-self: center;
+  }
 }
 
 .favorites-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 340px;
-  min-height: calc(3 * 340px + 2 * 16px);
+  grid-auto-rows: 280px;
+  min-height: calc(3 * 280px + 2 * 16px);
 }
 
 @media (max-width: 1150px) {
   .favorites-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    min-height: calc(4 * 340px + 3 * 16px);
+    min-height: calc(4 * 280px + 3 * 16px);
   }
 }
 
 @media (max-width: 850px) {
   .favorites-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: calc(6 * 340px + 5 * 16px);
+    min-height: calc(6 * 280px + 5 * 16px);
   }
 }
 
@@ -445,7 +453,7 @@ button {
 
 .destination-showcase-photo {
   position: relative;
-  height: clamp(150px, 14vw, 190px);
+  height: clamp(145px, 13vw, 180px);
   overflow: hidden;
   background: var(--surface-muted);
 }
@@ -458,6 +466,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 220ms ease;
 }
 
 .destination-showcase-image.is-loading {
@@ -466,7 +475,13 @@ button {
 
 .destination-showcase-image.is-loaded {
   opacity: 1;
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, transform 220ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .destination-showcase-photo:hover .destination-showcase-image.is-loaded {
+    transform: scale(1.05);
+  }
 }
 
 .destination-showcase-image-placeholder {
@@ -503,6 +518,7 @@ button {
 
 .destination-showcase-flag {
   position: absolute;
+  z-index: 2;
   top: 16px;
   left: 16px;
   width: 48px;
@@ -557,16 +573,6 @@ button {
   gap: 7px;
 }
 
-.destination-showcase-loading-description {
-  display: grid;
-  min-height: 45px;
-  align-content: start;
-  gap: 7px;
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1px solid rgb(220 229 240 / 75%);
-}
-
 .destination-skeleton-line {
   display: block;
   height: 8px;
@@ -585,21 +591,12 @@ button {
   );
 }
 
-:root[data-theme="dark"] .destination-showcase-content > p,
-:root[data-theme="dark"] .destination-showcase-loading-description {
-  border-top-color: var(--border);
-}
-
 .destination-showcase-loading-meta .destination-skeleton-line:first-child {
   width: 100%;
 }
 
 .destination-showcase-loading-meta .destination-skeleton-line:last-child {
   width: 86%;
-}
-
-.destination-showcase-loading-description .destination-skeleton-line:last-child {
-  width: 72%;
 }
 
 @keyframes destination-skeleton-shimmer {
@@ -648,8 +645,8 @@ button {
 
 .destination-showcase-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px 14px;
+  flex-direction: column;
+  gap: 6px;
   margin-top: 8px;
   font-size: 12px;
 }
@@ -664,10 +661,8 @@ button {
   flex: 0 0 auto;
 }
 
-.destination-showcase-content > p {
+.destination-showcase-description {
   margin: 9px 0 0;
-  padding-top: 8px;
-  border-top: 1px solid rgb(220 229 240 / 75%);
   font-size: 13px;
   line-height: 1.4;
 }
@@ -2062,8 +2057,8 @@ button {
 
   .favorites-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: 220px;
-    min-height: calc(12 * 220px + 11 * 14px);
+    grid-auto-rows: 190px;
+    min-height: calc(12 * 190px + 11 * 14px);
   }
 
   .destination-showcase-card {
@@ -2073,7 +2068,7 @@ button {
   }
 
   .destinations-page .destination-showcase-card {
-    min-height: 220px;
+    min-height: 190px;
   }
 
   .destination-showcase-photo {
@@ -2117,17 +2112,11 @@ button {
     gap: 6px;
   }
 
-  .destination-showcase-loading-description {
-    min-height: 40px;
-  }
-
   .destination-showcase-content h2 {
     font-size: 18px;
   }
 
   .destination-showcase-meta {
-    flex-direction: column;
-    gap: 6px;
     margin-top: 8px;
     font-size: 11px;
   }
@@ -2141,9 +2130,8 @@ button {
     height: 14px;
   }
 
-  .destination-showcase-content > p {
+  .destination-showcase-description {
     margin-top: 8px;
-    padding-top: 7px;
     font-size: 11px;
   }
 

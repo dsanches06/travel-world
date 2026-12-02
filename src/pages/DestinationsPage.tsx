@@ -8,6 +8,7 @@ import {
 import PageSection from "../components/ui/PageSection";
 import Pagination, { ITEMS_PER_PAGE } from "../components/ui/Pagination";
 import { searchCountries } from "../data/countrySearch";
+import { countryImageUrls } from "../data/countryImageUrls";
 import { destinations } from "../data/destinations";
 import { countryFeatures } from "../data/worldCountries";
 import {
@@ -308,12 +309,13 @@ export default function DestinationsPage() {
   const countryCards: DestinationCardData[] = otherCountries.map((country) => {
     const result = countryResults[country.numericCode];
     const name = country.aliases[0] ?? country.name;
+    const image = countryImageUrls[country.numericCode] ?? "";
 
     if (!result) {
       return {
         key: country.numericCode,
         name,
-        image: "",
+        image,
         status: "loading",
       };
     }
@@ -322,7 +324,7 @@ export default function DestinationsPage() {
       return {
         key: country.numericCode,
         name,
-        image: "",
+        image,
         status: "error",
       };
     }
@@ -332,7 +334,7 @@ export default function DestinationsPage() {
     return {
       key: country.numericCode,
       name,
-      image: "",
+      image,
       flagImage: `https://flagcdn.com/w80/${details.alpha2Code.toLowerCase()}.png`,
       continent: getContinent(details.region),
       location: details.capital
@@ -342,7 +344,6 @@ export default function DestinationsPage() {
         details.population === undefined
           ? "População não disponível"
           : `~ ${formatPopulation(details.population)}`,
-      description: `Descubra a cultura e os lugares marcantes de ${name}.`,
       status: "ready",
     };
   });

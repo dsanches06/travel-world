@@ -4,6 +4,7 @@ import DestinationCard from "../components/destinations/DestinationCard";
 import { useFavorites } from "../context/FavoritesContext";
 import PageSection from "../components/ui/PageSection";
 import Pagination, { ITEMS_PER_PAGE } from "../components/ui/Pagination";
+import { countryImageUrls } from "../data/countryImageUrls";
 
 export default function FavoritesPage() {
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
@@ -14,7 +15,13 @@ export default function FavoritesPage() {
   const visibleFavorites = favorites.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE,
-  );
+  ).map((destination) => ({
+    ...destination,
+    image: destination.image || countryImageUrls[destination.key] || "",
+    description: /^\d{3}$/.test(destination.key)
+      ? undefined
+      : destination.description,
+  }));
 
   useEffect(() => {
     if (page !== currentPage) {

@@ -101,13 +101,6 @@ export default function DestinationCard({
               <span className="destination-skeleton-line" />
               <span className="destination-skeleton-line" />
             </div>
-            <div
-              className="destination-showcase-loading-description"
-              aria-hidden="true"
-            >
-              <span className="destination-skeleton-line" />
-              <span className="destination-skeleton-line" />
-            </div>
           </div>
         ) : destination.status === "error" ? (
           <p
@@ -134,7 +127,11 @@ export default function DestinationCard({
                 )}
               </div>
             )}
-            {destination.description && <p>{destination.description}</p>}
+            {destination.description && (
+              <p className="destination-showcase-description">
+                {destination.description}
+              </p>
+            )}
           </>
         )}
       </div>
