@@ -1,13 +1,7 @@
-import { Globe2, Heart, House, Info, Star } from "lucide-react";
+import { Globe2 } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import ThemeToggle from "./ThemeToggle";
-
-const navigation = [
-  { to: "/", label: "Início", Icon: House },
-  { to: "/destinos", label: "Destinos", Icon: Star },
-  { to: "/favoritos", label: "Favoritos", Icon: Heart },
-  { to: "/sobre", label: "Sobre", Icon: Info },
-];
+import navigationItems from "./navigationItems";
 
 export default function Header() {
   return (
@@ -27,7 +21,7 @@ export default function Header() {
         id="primary-navigation"
         aria-label="Navegação principal"
       >
-        {navigation.map(({ to, label, Icon }) => (
+        {navigationItems.map(({ to, label, Icon }) => (
           <NavLink
             className={({ isActive }) =>
               `navigation-link${isActive ? " is-active" : ""}`

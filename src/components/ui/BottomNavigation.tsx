@@ -1,12 +1,5 @@
-import { Compass, Heart, House, UserRound } from "lucide-react";
 import { NavLink } from "react-router";
-
-const navigationItems = [
-  { to: "/", label: "Início", Icon: House },
-  { to: "/destinos", label: "Explorar", Icon: Compass },
-  { to: "/favoritos", label: "Favoritos", Icon: Heart },
-  { to: "/sobre", label: "Perfil", Icon: UserRound },
-];
+import navigationItems from "./navigationItems";
 
 export default function BottomNavigation() {
   return (

@@ -436,6 +436,13 @@ button {
   box-shadow: 0 8px 22px rgb(22 53 89 / 12%);
 }
 
+:root[data-theme="dark"] .destination-showcase-card {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
 .destination-showcase-photo {
   position: relative;
   height: clamp(150px, 14vw, 190px);
@@ -468,11 +475,30 @@ button {
   background: linear-gradient(145deg, #dcecff, #b9d8f6);
 }
 
+:root[data-theme="dark"] .destination-showcase-image-placeholder {
+  background: linear-gradient(145deg, #263a54, #1b2c42);
+}
+
 .destination-showcase-image-skeleton {
   position: absolute;
   inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    #dce8f7 25%,
+    #f1f6fc 50%,
+    #dce8f7 75%
+  );
   background-size: 200% 100%;
   animation: destination-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+:root[data-theme="dark"] .destination-showcase-image-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    #263a54 25%,
+    #3b5270 50%,
+    #263a54 75%
+  );
 }
 
 .destination-showcase-flag {
@@ -492,9 +518,30 @@ button {
   background: linear-gradient(145deg, #eaf3ff, #cedff6);
 }
 
+:root[data-theme="dark"] .destination-showcase-flag-placeholder {
+  background: linear-gradient(145deg, #344a66, #263a54);
+}
+
 .destination-showcase-card.is-loading .destination-showcase-flag-placeholder {
+  background-image: linear-gradient(
+    90deg,
+    #eaf3ff 25%,
+    #ffffff 50%,
+    #eaf3ff 75%
+  );
   background-size: 200% 100%;
   animation: destination-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+:root[data-theme="dark"]
+  .destination-showcase-card.is-loading
+  .destination-showcase-flag-placeholder {
+  background-image: linear-gradient(
+    90deg,
+    #344a66 25%,
+    #49617e 50%,
+    #344a66 75%
+  );
 }
 
 .destination-showcase-loading {
@@ -527,6 +574,20 @@ button {
   background: linear-gradient(90deg, #dce8f7 25%, #f1f6fc 50%, #dce8f7 75%);
   background-size: 200% 100%;
   animation: destination-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+:root[data-theme="dark"] .destination-skeleton-line {
+  background-image: linear-gradient(
+    90deg,
+    #30445e 25%,
+    #435a77 50%,
+    #30445e 75%
+  );
+}
+
+:root[data-theme="dark"] .destination-showcase-content > p,
+:root[data-theme="dark"] .destination-showcase-loading-description {
+  border-top-color: var(--border);
 }
 
 .destination-showcase-loading-meta .destination-skeleton-line:first-child {
