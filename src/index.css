@@ -257,11 +257,150 @@ button {
   line-height: 1.45;
 }
 
+.destination-continent-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.destination-continent-button {
+  display: inline-flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 24px;
+  border: 2px solid #d5e2f5;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 19px;
+  font-weight: 500;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.destination-continent-button:hover:not([aria-pressed="true"]) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.destination-continent-button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.destination-continent-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.destination-continent-icon {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.destination-continent-icon svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.destination-globe-sphere {
+  fill: var(--blue);
+}
+
+.destination-globe-land {
+  fill: var(--surface);
+}
+
+.destination-continent-button[aria-pressed="true"] .destination-globe-sphere {
+  fill: #fff;
+}
+
+.destination-continent-button[aria-pressed="true"] .destination-globe-land {
+  fill: var(--blue);
+}
+
+.destination-continent-kangaroo {
+  font-size: 20px;
+  line-height: 1;
+  filter: grayscale(1) brightness(0.35) sepia(1) hue-rotate(185deg) saturate(3);
+}
+
 .destination-showcase-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   align-items: start;
   gap: 16px;
+  scroll-margin-top: 82px;
+}
+
+.destination-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.destination-page-button {
+  display: inline-flex;
+  min-width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.destination-page-button:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.destination-page-button[aria-current="page"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.destination-page-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.destination-page-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.destination-page-ellipsis {
+  display: inline-flex;
+  min-width: 20px;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.destination-empty-state {
+  margin: 24px 0;
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .destination-showcase-card {
@@ -1710,6 +1849,40 @@ button {
     font-size: 16px;
   }
 
+  .destination-continent-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .destination-continent-button {
+    width: 100%;
+    max-width: 180px;
+    min-width: 0;
+    min-height: 42px;
+    gap: clamp(2px, 0.8vw, 6px);
+    padding: 6px clamp(2px, 1vw, 8px);
+    font-size: clamp(10px, 2.4vw, 14px);
+  }
+
+  .destination-continent-icon {
+    width: clamp(16px, 3.5vw, 22px);
+    height: clamp(16px, 3.5vw, 22px);
+    flex-basis: clamp(16px, 3.5vw, 22px);
+    font-size: clamp(15px, 3vw, 20px);
+  }
+
+  .destination-continent-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .destination-continent-kangaroo {
+    font-size: clamp(14px, 2.8vw, 18px);
+  }
+
   .destination-showcase-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
@@ -1777,6 +1950,26 @@ button {
     font-size: 11px;
   }
 
+}
+
+@media (max-width: 320px) {
+  .destination-continent-button {
+    font-size: 9px;
+    gap: 2px;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .destination-continent-icon {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+    font-size: 14px;
+  }
+
+  .destination-continent-kangaroo {
+    font-size: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
