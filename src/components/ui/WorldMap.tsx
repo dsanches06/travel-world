@@ -99,16 +99,18 @@ function MobileGlobe({
       "(prefers-reduced-motion: reduce)",
     );
     let animationFrame = 0;
-    let startTime: number | null = null;
-    let lastUpdate = 0;
+    let lastFrameTime: number | null = null;
 
     const animate = (timestamp: number) => {
-      if (startTime === null) {
-        startTime = timestamp;
+      if (lastFrameTime === null) {
+        lastFrameTime = timestamp;
       }
 
-      if (timestamp - lastUpdate >= 50) {
-        projection.rotate([-10 + (timestamp - startTime) * 0.004, -25]);
+      const elapsed = timestamp - lastFrameTime;
+
+      if (elapsed >= 50) {
+        const [longitude, latitude, roll] = projection.rotate();
+        projection.rotate([longitude + elapsed * 0.004, latitude, roll]);
 
         countryFeatures.forEach((country, index) => {
           const element = countryPathRefs.current[index];
@@ -130,7 +132,7 @@ function MobileGlobe({
           }
         });
 
-        lastUpdate = timestamp;
+        lastFrameTime = timestamp;
       }
 
       animationFrame = requestAnimationFrame(animate);
@@ -138,10 +140,13 @@ function MobileGlobe({
 
     const syncAnimation = () => {
       cancelAnimationFrame(animationFrame);
+      lastFrameTime = null;
 
-      if (mobileQuery.matches && !reducedMotionQuery.matches) {
-        startTime = null;
-        lastUpdate = 0;
+      if (
+        mobileQuery.matches &&
+        !reducedMotionQuery.matches &&
+        selectedNumericCode === null
+      ) {
         animationFrame = requestAnimationFrame(animate);
       }
     };
@@ -155,7 +160,7 @@ function MobileGlobe({
       mobileQuery.removeEventListener("change", syncAnimation);
       reducedMotionQuery.removeEventListener("change", syncAnimation);
     };
-  }, [globePathGenerator, projection]);
+  }, [globePathGenerator, projection, selectedNumericCode]);
 
   return (
     <div className="mobile-globe">
