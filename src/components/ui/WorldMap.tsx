@@ -65,6 +65,7 @@ function getCountryFill(numericCode: string, index: number) {
 
 type WorldMapProps = {
   selectedNumericCode: string | null;
+  selectedIslandName: string | null;
   onCountrySelect: (numericCode: string, islandName?: string) => void;
 };
 
@@ -73,6 +74,7 @@ const globeRadius = 326;
 
 function MobileGlobe({
   selectedNumericCode,
+  selectedIslandName,
   onCountrySelect,
 }: WorldMapProps) {
   const countryPathRefs = useRef<Array<SVGPathElement | null>>([]);
@@ -206,12 +208,14 @@ function MobileGlobe({
                 ? country.properties.name
                 : `País ${numericCode}`;
             const path = globePathGenerator(country) ?? "";
+            const isSelected =
+              selectedNumericCode === numericCode && selectedIslandName === null;
 
             return (
               <path
                 aria-label={`Selecionar ${countryName}`}
-                aria-pressed={selectedNumericCode === numericCode}
-                className={`world-map-country mobile-globe-country${selectedNumericCode === numericCode ? " is-selected" : ""}`}
+                aria-pressed={isSelected}
+                className={`world-map-country mobile-globe-country${isSelected ? " is-selected" : ""}`}
                 data-numeric-code={numericCode}
                 d={path}
                 fill={getCountryFill(numericCode, index)}
@@ -233,6 +237,10 @@ function MobileGlobe({
           })}
           {islandFeatures.map((island, index) => {
             const { numericCode, islandGroup } = island.properties;
+            const isSelected =
+              selectedNumericCode === numericCode &&
+              (selectedIslandName === null ||
+                selectedIslandName === islandGroup);
             const countryIndex = countryFeatures.findIndex(
               (country) =>
                 String(country.id).padStart(3, "0") === numericCode,
@@ -242,8 +250,8 @@ function MobileGlobe({
             return (
               <path
                 aria-label={`Selecionar ${islandGroup}`}
-                aria-pressed={selectedNumericCode === numericCode}
-                className={`world-map-country mobile-globe-country${selectedNumericCode === numericCode ? " is-selected" : ""}`}
+                aria-pressed={isSelected}
+                className={`world-map-country mobile-globe-country${isSelected ? " is-selected" : ""}`}
                 data-numeric-code={numericCode}
                 d={path}
                 fill={getCountryFill(
@@ -290,6 +298,7 @@ function MobileGlobe({
 
 export default function WorldMap({
   selectedNumericCode,
+  selectedIslandName,
   onCountrySelect,
 }: WorldMapProps) {
   const [zoom, setZoom] = useState(1);
@@ -335,6 +344,8 @@ export default function WorldMap({
                 ? country.properties.name
                 : `País ${numericCode}`;
             const path = pathGenerator(country);
+            const isSelected =
+              selectedNumericCode === numericCode && selectedIslandName === null;
 
             if (!path) {
               return null;
@@ -343,8 +354,8 @@ export default function WorldMap({
             return (
               <path
                 aria-label={`Selecionar ${countryName}`}
-                aria-pressed={selectedNumericCode === numericCode}
-                className={`world-map-country${selectedNumericCode === numericCode ? " is-selected" : ""}`}
+                aria-pressed={isSelected}
+                className={`world-map-country${isSelected ? " is-selected" : ""}`}
                 data-numeric-code={numericCode}
                 d={path}
                 fill={getCountryFill(numericCode, index)}
@@ -365,6 +376,10 @@ export default function WorldMap({
           })}
           {islandFeatures.map((island, index) => {
             const { numericCode, islandGroup } = island.properties;
+            const isSelected =
+              selectedNumericCode === numericCode &&
+              (selectedIslandName === null ||
+                selectedIslandName === islandGroup);
             const path = pathGenerator(island);
 
             if (!path) {
@@ -380,8 +395,8 @@ export default function WorldMap({
             return (
               <path
                 aria-label={`Selecionar ${islandGroup}`}
-                aria-pressed={selectedNumericCode === numericCode}
-                className={`world-map-country${selectedNumericCode === numericCode ? " is-selected" : ""}`}
+                aria-pressed={isSelected}
+                className={`world-map-country${isSelected ? " is-selected" : ""}`}
                 data-numeric-code={numericCode}
                 d={path}
                 fill={getCountryFill(
@@ -407,6 +422,7 @@ export default function WorldMap({
       </svg>
       <MobileGlobe
         selectedNumericCode={selectedNumericCode}
+        selectedIslandName={selectedIslandName}
         onCountrySelect={onCountrySelect}
       />
       <span

@@ -368,6 +368,7 @@ button {
 
 .world-map-country.is-selected {
   fill: #0876ee;
+  paint-order: stroke fill;
   filter: brightness(1.05);
   stroke: #fff;
   stroke-width: 1.5;
@@ -742,7 +743,7 @@ button {
 
 .country-info-details div {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
@@ -756,9 +757,24 @@ button {
 }
 
 .country-info-details dd {
+  min-width: 0;
+  max-width: 65%;
   margin: 0;
   font-weight: 650;
   text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.country-info-source {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-underline-offset: 2px;
+}
+
+.country-info-source:hover {
+  color: var(--blue);
 }
 
 .destinations-section {

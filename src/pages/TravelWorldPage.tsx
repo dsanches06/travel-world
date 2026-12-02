@@ -23,6 +23,7 @@ import {
   searchCountries,
   type CountrySearchOption,
 } from "../data/countrySearch";
+import { islandGroupDetails } from "../data/islandGroupDetails";
 import PageSection from "../components/ui/PageSection";
 import WorldMap from "../components/ui/WorldMap";
 import {
@@ -84,6 +85,9 @@ export default function TravelWorldPage() {
   const countrySearchFormRef = useRef<HTMLFormElement>(null);
   const countryDropdownRef = useRef<HTMLDivElement>(null);
   const countryOptions = searchCountries(countryFilterQuery);
+  const selectedIslandDetails = selectedIslandName
+    ? islandGroupDetails[selectedIslandName]
+    : null;
 
   const updateCountryDropdownPosition = () => {
     const form = countrySearchFormRef.current;
@@ -144,7 +148,7 @@ export default function TravelWorldPage() {
   }, []);
 
   useEffect(() => {
-    if (!selectedNumericCode) {
+    if (!selectedNumericCode || selectedIslandName) {
       return;
     }
 
@@ -170,7 +174,7 @@ export default function TravelWorldPage() {
       });
 
     return () => controller.abort();
-  }, [selectedNumericCode]);
+  }, [selectedIslandName, selectedNumericCode]);
 
   const handleCountrySelect = (
     numericCode: string,
@@ -193,12 +197,15 @@ export default function TravelWorldPage() {
     setSelectedIslandName(selectedLocationName);
 
     if (numericCode === selectedNumericCode) {
+      setSelectedCountry(null);
+      setCountryError(null);
+      setCountryLoading(selectedLocationName === null);
       return;
     }
 
     setSelectedCountry(null);
     setCountryError(null);
-    setCountryLoading(true);
+    setCountryLoading(selectedLocationName === null);
     setSelectedNumericCode(numericCode);
   };
 
@@ -211,6 +218,13 @@ export default function TravelWorldPage() {
 
     if (country.numericCode === selectedNumericCode) {
       setSelectedIslandName(null);
+
+      if (selectedIslandName) {
+        setSelectedCountry(null);
+        setCountryError(null);
+        setCountryLoading(true);
+      }
+
       return;
     }
 
@@ -284,6 +298,7 @@ export default function TravelWorldPage() {
       >
         <WorldMap
           selectedNumericCode={selectedNumericCode}
+          selectedIslandName={selectedIslandName}
           onCountrySelect={handleCountrySelect}
         />
         <div className="hero-content">
@@ -461,46 +476,94 @@ export default function TravelWorldPage() {
             </button>
             {countryLoading && <p role="status">A carregar informações...</p>}
             {countryError && <p role="alert">{countryError}</p>}
-            {selectedCountry && (
+            {(selectedIslandDetails || selectedCountry) && (
               <>
                 <div className="country-info-heading">
                   <span className="country-info-flag" aria-hidden="true">
-                    {selectedCountry.flag}
+                    {selectedIslandDetails?.countryFlag ?? selectedCountry?.flag}
                   </span>
                   <div>
-                    <h2>{selectedIslandName ?? selectedCountry.name}</h2>
-                    <p>{selectedCountry.alpha2Code}</p>
+                    <h2>{selectedIslandName ?? selectedCountry?.name}</h2>
+                    <p>
+                      {selectedIslandDetails?.countryName ??
+                        selectedCountry?.alpha2Code}
+                    </p>
                   </div>
                 </div>
-                <dl className="country-info-details">
-                  <div>
-                    <dt>
-                      <MapPin aria-hidden="true" size={15} />
-                      Capital
-                    </dt>
-                    <dd>{selectedCountry.capital || "Não informado"}</dd>
-                  </div>
-                  <div>
-                    <dt>
-                      <Globe2 aria-hidden="true" size={15} />
-                      Região
-                    </dt>
-                    <dd>{selectedCountry.region || "Não informado"}</dd>
-                  </div>
-                  <div>
-                    <dt>
-                      <Users aria-hidden="true" size={15} />
-                      População
-                    </dt>
-                    <dd>
-                      {selectedCountry.population === undefined
-                        ? "Não informado"
-                        : new Intl.NumberFormat("pt-PT").format(
-                            selectedCountry.population,
+                {selectedIslandDetails ? (
+                  <>
+                    <dl className="country-info-details">
+                      <div>
+                        <dt>
+                          <MapPin aria-hidden="true" size={15} />
+                          {selectedIslandDetails.capitalLabel}
+                        </dt>
+                        <dd>{selectedIslandDetails.capitals}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <Globe2 aria-hidden="true" size={15} />
+                          Área
+                        </dt>
+                        <dd>
+                          {new Intl.NumberFormat("pt-PT", {
+                            maximumFractionDigits: 2,
+                          }).format(selectedIslandDetails.areaKm2)}{" "}
+                          km²
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <Users aria-hidden="true" size={15} />
+                          População ({selectedIslandDetails.populationYear})
+                        </dt>
+                        <dd>
+                          {new Intl.NumberFormat("pt-PT").format(
+                            selectedIslandDetails.population,
                           )}
-                    </dd>
-                  </div>
-                </dl>
+                        </dd>
+                      </div>
+                    </dl>
+                    <a
+                      className="country-info-source"
+                      href={selectedIslandDetails.sourceUrl}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Fonte: Wikipédia
+                    </a>
+                  </>
+                ) : (
+                  <dl className="country-info-details">
+                    <div>
+                      <dt>
+                        <MapPin aria-hidden="true" size={15} />
+                        Capital
+                      </dt>
+                      <dd>{selectedCountry?.capital || "Não informado"}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <Globe2 aria-hidden="true" size={15} />
+                        Região
+                      </dt>
+                      <dd>{selectedCountry?.region || "Não informado"}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <Users aria-hidden="true" size={15} />
+                        População
+                      </dt>
+                      <dd>
+                        {selectedCountry?.population === undefined
+                          ? "Não informado"
+                          : new Intl.NumberFormat("pt-PT").format(
+                              selectedCountry.population,
+                            )}
+                      </dd>
+                    </div>
+                  </dl>
+                )}
               </>
             )}
           </aside>
